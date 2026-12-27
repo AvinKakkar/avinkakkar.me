@@ -169,7 +169,7 @@ var flow=wide=>document.querySelectorAll('#steps li').forEach((li,k)=>{const pt=
  let b=li.querySelector('.dw');if(!b){b=document.createElement('div');b.className='dw';li.prepend(b)}b.innerHTML=art+art})}
 
 // Threads: disorder on the left, three ordered strands on the right
-const cv=$('weave'),cx=cv.getContext('2d'),N=105,PER=N/3,Q=new URLSearchParams(location.search),still=Q.has('still')||(!Q.has('motion')&&matchMedia('(prefers-reduced-motion: reduce)').matches)
+const cv=$('weave'),cx=cv.getContext('2d'),N=105,PER=N/3,Q=new URLSearchParams(location.search),calm=!Q.has('motion')&&matchMedia('(prefers-reduced-motion: reduce)').matches
 const R=(a,b)=>{const v=Math.sin(a*12.9898+b*78.233)*43758.5453;return v-Math.floor(v)}
 const T=Array.from({length:N},(_,i)=>({b:Math.floor(R(i,9)*1e6),f:.7+R(i,1)*1.5,f2:1.6+R(i,2)*2.2,p:R(i,3)*6.28,p2:R(i,4)*6.28,o:R(i,5)-.5,a:.09+R(i,6)*.13,d:Array.from({length:3},(_,k)=>R(i,20+k)*.46),j:i%PER,k:0}))
 T.map((t,i)=>[t.b,i]).sort((a,b)=>a[0]-b[0]).forEach(([,i],n)=>{T[i].k=n%3;T[i].j=Math.floor(n/3)})
@@ -185,12 +185,12 @@ function draw(ms){const s=ms/1000;cx.clearRect(0,0,W,H);cx.strokeStyle=grad;cx.l
  cx.fillStyle=grad;for(const t of T)for(const u of t.d){cx.globalAlpha=.95*glow[t.k];cx.beginPath();cx.arc(u*E,Y(t,u,s),1.9,0,7);cx.fill()}cx.globalAlpha=1}
 size();draw(9000)
 new IntersectionObserver(e=>{on=e[0].isIntersecting}).observe(cv)
-let hov=0,run=false,clock=9000,last
+let hov=0,run=false,fx=false,clock=9000,last
 const h=cv.parentNode;h.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;hov=1});h.addEventListener('pointerleave',()=>hov=0)
 const paint=()=>draw(clock)
 document.querySelectorAll('.ends a').forEach((a,k)=>{const set=v=>()=>{sel=v;if(!run){glow.forEach((_,g)=>glow[g]=v<0||v===g?1:.16);paint()}};for(const e of['pointerenter','focus'])a.addEventListener(e,set(k));for(const e of['pointerleave','blur'])a.addEventListener(e,set(-1))})
 const loop=ms=>{if(!run)return;const dt=Math.min(50,ms-(last??ms));last=ms
- if(on){clock+=dt;if(intro<1)intro=1-(1-Math.min(1,(clock-9000)/2600))**4;ex+=(hov-ex)*.06;glow.forEach((g,k)=>glow[k]+=((sel<0||sel===k?1:.16)-g)*.09);paint()}scrub(dt);requestAnimationFrame(loop)}
+ if(on){clock+=dt;if(intro<1)intro=1-(1-Math.min(1,(clock-9000)/2600))**4;ex+=(hov-ex)*.06;glow.forEach((g,k)=>glow[k]+=((sel<0||sel===k?1:.16)-g)*.09);paint()}if(fx)scrub(dt);requestAnimationFrame(loop)}
 
 // ---- Scroll. One idea throughout: loose points and threads settle into order as you reach them.
 const mix=(a,b,t)=>a+(b-a)*t,cl=x=>Math.min(1,Math.max(0,x)),root=document.documentElement,M=420
@@ -213,7 +213,7 @@ const field=(f,a,b,t)=>{const{x,w,h}=f,A=f.s[a],B=f.s[b];x.clearRect(0,0,w,h)
   x.font=`500 ${Math.max(16,Math.min(26,w/26))}px "Host Grotesk",sans-serif`;x.textBaseline='middle';x.fillText('Go',m+iw*.88,h/2-ih*.24);x.fillText('No-go',m+iw*.88,h/2+ih*.24)}x.globalAlpha=1}
 const arts=[...document.querySelectorAll('.st')],figs=arts.map(a=>a.querySelector('.fig')),rows=[...document.querySelectorAll('.takes>div')],steps=[...document.querySelectorAll('#steps li')],ups=document.querySelectorAll('.tl .up'),jobs=[...document.querySelectorAll('.line li')],[mp,xp,mg,xg]=document.querySelectorAll('.line path')
 let stage,inl,pin=false,sy=scrollY,was=NaN,nodes,sw=[],so=[],st=0,fh=0
-let lay;const measure=()=>{pal();const wd=innerWidth>900;if(lay!==wd){lay=wd;flow(wd)}pin=run&&innerWidth>900&&innerHeight>540;root.classList.toggle('pin',pin);stage=pin?fit($('stage')):null;inl=pin?[]:figs.map(fit)
+let lay;const measure=()=>{pal();const wd=innerWidth>900;if(lay!==wd){lay=wd;flow(wd)}pin=fx&&innerWidth>900&&innerHeight>540;root.classList.toggle('pin',pin);stage=pin?fit($('stage')):null;inl=pin?[]:figs.map(fit)
  const o=jobs.map(j=>j.offsetTop+14),n=o.length;nodes=o;mp.setAttribute('d',`M14 ${o[0]}V${o[n-1]}`)
  const s=o[3],e=o[4],z=o[5];xp.setAttribute('d',`M14 ${s}C14 ${mix(s,e,.55)} 48 ${mix(s,e,.45)} 48 ${e}C48 ${mix(e,z,.6)} 14 ${mix(e,z,.4)} 14 ${z}`);for(const q of[mp,xp]){q.setAttribute('pathLength',1);q.style.strokeDasharray='1 1'}mg.setAttribute('d',mp.getAttribute('d'));xg.setAttribute('d',xp.getAttribute('d'));sw=steps.map(l=>l[wd?'offsetWidth':'offsetHeight']);so=sw.map((_,i)=>sw.slice(0,i).reduce((a,b)=>a+b,0));st=so[3]+sw[3];{const F=$('feed'),W0=F.parentNode.getBoundingClientRect(),g=document.querySelector('.tl figure').getBoundingClientRect(),h=document.querySelector('.hd').getBoundingClientRect(),T0=$('tools').getBoundingClientRect(),ph=innerWidth<=620,w=ph?g.width*.5:Math.min(260,g.width*.3),y=ph?h.bottom+14:T0.top;fh=g.top-y+24;F.setAttribute('viewBox',ph?'0 470 150 410':'0 0 150 880');F.style.cssText=`width:${w}px;height:${fh}px;top:${y-W0.top}px;left:${g.right-W0.left-w-g.width*(ph?.25:.07)}px`};was=NaN}
 const thread=(row,i,v)=>row.querySelectorAll('path').forEach((q,k)=>{let d='';for(let x=0;x<=1200;x+=24)d+=(x?'L':'M')+x+' '+(20+(1-v)*(Math.sin(x/1200*6.28*(1.3+R(i,k+60)*2)+R(i,k+70)*6.28)*17+(k-1)*5)).toFixed(1);q.setAttribute('d',d)})
@@ -229,12 +229,14 @@ const scene=(f,every=f)=>{const vh=innerHeight,lag=scrollY-sy,top=el=>el.getBoun
  if(every||near($('line'))){const L=$('line'),y=f?1e6:vh*.62-top(L),a=nodes[0],z=nodes[5],s=nodes[3];mp.style.strokeDashoffset=1-cl((y-a)/(z-a));xp.style.strokeDashoffset=1-cl((y-s)/(z-s));xp.style.opacity=y>s?1:0;jobs.forEach((j,i)=>j.classList.toggle('on',y>=nodes[i]-2))}
  if(every||near($('tools'))){const v=ss(0,1,go($('tools'),.95,.25)),pad=.4*parseFloat(getComputedStyle(rows[0].closest('.w')).paddingLeft)+Math.max(0,(innerWidth-1440)/2);{const e=go($('feed'),.9,Math.min(.4,.8-fh/vh))*(fh+90)-90;$('feed').style.maskImage=e>=fh-1?'none':`linear-gradient(180deg,#000 ${e.toFixed(1)}px,transparent ${(e+90).toFixed(1)}px)`;for(const c of ups)c.style.setProperty('--up',((1-ss(0,1,go(c.closest('figure'),.85,.2)))*70).toFixed(1)+'px')}$('tools').style.clipPath=v<1?`inset(0 ${(1-v)*pad}px round ${(1-v)*32}px)`:''}}
 const scrub=dt=>{sy+=(scrollY-sy)*(1-Math.exp(-dt/90));if(Math.abs(scrollY-sy)<.3)sy=scrollY;if(sy!==was){was=sy;scene(0)}}
-const settle=()=>{sy=scrollY;measure();scene(run?0:1,1)}
+const settle=()=>{sy=scrollY;measure();scene(fx?0:1,1)}
 let rw=innerWidth;addEventListener('resize',()=>{size();paint();if(innerWidth!==rw||innerWidth>900){rw=innerWidth;settle()}});document.fonts.ready.then(settle)
-const play=(v,auto)=>{run=v;last=undefined;$('play').classList.toggle('on',v);$('play').lastElementChild.textContent=v?'Pause motion':'Play motion';root.classList.toggle('motion',v);settle();if(!auto&&near($('scene')))$('scene').animate([{opacity:.4},{opacity:1}],{duration:220,easing:'ease-out'});if(!v)return
- if(auto){clock=9000;intro=0}requestAnimationFrame(loop)}
+// The threads drift for everyone, with a pause button. Scroll effects (fx) also need the visitor's system to allow animation
+const play=(v,auto)=>{run=v;fx=v&&!calm;last=undefined;$('play').classList.toggle('on',v);$('play').lastElementChild.textContent=v?'Pause motion':'Play motion';root.classList.toggle('motion',fx);settle();if(!auto&&!calm&&near($('scene')))$('scene').animate([{opacity:.4},{opacity:1}],{duration:220,easing:'ease-out'});if(!v)return
+ if(auto&&!calm){clock=9000;intro=0}requestAnimationFrame(loop)}
 settle()
-$('play').addEventListener('click',()=>play(!run));if(!still)play(true,true)
+let kept;try{kept=localStorage.motion}catch{}
+$('play').addEventListener('click',()=>{play(!run);try{localStorage.motion=run?'on':'off'}catch{}});if(!Q.has('still')&&(Q.has('motion')||kept!=='off'))play(true,true)
 const label=()=>$('theme').setAttribute('aria-pressed',document.documentElement.dataset.theme==='dark');label()
 $('theme').addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.theme=t}catch{}document.querySelector('meta[name=theme-color]').content=t==='dark'?'#0A1A21':'#ffffff';label();size();paint();pal();settle()})
 document.querySelectorAll('.menu a').forEach(a=>a.addEventListener('click',()=>a.closest('details').open=false))
